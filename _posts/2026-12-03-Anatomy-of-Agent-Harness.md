@@ -75,22 +75,17 @@ The model has no memory except what you put in its context window. Treat that wi
 
 ```mermaid
 flowchart TB
-    subgraph CTX["Context sent to the model"]
-        direction TB
-        subgraph S["STABLE: identical every turn, prompt-cacheable"]
-            S1["Rules"]
-            S2["Skill catalog"]
-        end
-        BND{{"cache boundary"}}
-        subgraph DYN["DYNAMIC: changes per turn"]
-            D1["Loaded skills"]
-            D2["Retrieved memories"]
-            D3["Rolling summary"]
-        end
-        TS["Tool schemas<br/>(visible tools only)"]
-        MSG["Messages: recent turns, verbatim"]
-        S --> BND --> DYN --> TS --> MSG
-    end
+  subgraph S["STABLE: identical every turn, prompt-cacheable"]
+    S1["Rules"] --> S2["Skill catalog"]
+  end
+  BND{"cache boundary"}
+  subgraph DYN["DYNAMIC: changes per turn"]
+    D1["Loaded skills"] --> D2["Retrieved memories"] --> D3["Rolling summary"]
+  end
+  TS["Tool schemas, visible tools only"]
+  MSG["Messages: recent turns, verbatim"]
+  S2 --> BND --> D1
+  D3 --> TS --> MSG
 ```
 
 Order matters. Providers cache a prompt prefix. If one byte changes early, everything after it is re-billed. So the stable part goes first and anything per-turn goes after the boundary.
